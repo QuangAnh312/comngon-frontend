@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cơm Ngon — Giao cơm nhanh</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav class="nav" id="navbar">
+      <div class="wrap">
+        <div class="brand" onclick="scrollToTop()">
+          <div class="logo">🍚</div>
+          <div>
+            <div style="font-weight: 700">Cơm ngon</div>
+            <div style="font-size: 12px; color: var(--muted)">
+              Giao nhanh - Ngon miệng
+            </div>
+          </div>
+        </div>
+        <div class="nav-links" id="nav-links">
+          <a href="#menu">Menu</a>
+          <a href="#feedback">Đánh giá</a>
+          <a href="#contact">Liên hệ</a>
+
+          <!-- Cart icon - only visible when logged in -->
+          <button
+            class="cart-icon-btn hidden"
+            id="cart-icon"
+            aria-label="Mở giỏ hàng"
+          >
+            🛒
+            <span class="cart-badge hidden" id="cart-badge">0</span>
+          </button>
+
+          <!-- Guest view - only visible when NOT logged in -->
+          <div id="guest-nav">
+            <button
+              class="btn btn-secondary"
+              onclick="openAuthModal('login')"
+              style="padding: 8px 16px"
+            >
+              Đăng nhập
+            </button>
+          </div>
+
+          <!-- Logged in view - only visible when logged in -->
+          <div id="user-nav" class="hidden">
+            <div class="user-menu">
+              <div
+                class="user-avatar"
+                id="user-avatar"
+                onclick="toggleUserMenu()"
+              >
+                A
+              </div>
+              <div class="user-dropdown" id="user-dropdown">
+                <div class="user-dropdown-item" onclick="viewProfile()">
+                  <span>👤</span>
+                  <span>Tài khoản của tôi</span>
+                </div>
+                <div class="user-dropdown-item" onclick="viewOrders()">
+                  <span>📦</span>
+                  <span>Đơn hàng của tôi</span>
+                </div>
+                <div class="user-dropdown-item" onclick="logout()">
+                  <span>🚪</span>
+                  <span>Đăng xuất</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="menu-btn" id="menu-toggle" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="auth-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Chào mừng bạn!</h3>
+          <button class="modal-close" onclick="closeAuthModal()">×</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuthTab('login')">
+            Đăng nhập
+          </button>
+          <button class="auth-tab" onclick="switchAuthTab('register')">
+            Đăng ký
+          </button>
+        </div>
+
+        <form class="auth-form active" id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email hoặc Số điện thoại</label>
+            <input
+              type="text"
+              id="login-email"
+              required
+              placeholder="example@email.com hoặc 0901234567"
+            />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mật khẩu</label>
+            <input
+              type="password"
+              id="login-password"
+              required
+              placeholder="Nhập mật khẩu"
+            />
+          </div>
+          <div style="text-align: right; margin-bottom: 16px">
+            <a href="#" style="color: var(--accent); font-size: 14px"
+              >Quên mật khẩu?</a
+            >
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Đăng nhập
+          </button>
+        </form>
+
+        <form class="auth-form" id="register-form">
+          <div class="form-group">
+            <label for="register-name">Họ và tên</label>
+            <input
+              type="text"
+              id="register-name"
+              required
+              placeholder="Nguyễn Văn A"
+            />
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input
+              type="email"
+              id="register-email"
+              required
+              placeholder="example@email.com"
+            />
+          </div>
+          <div class="form-group">
+            <label for="register-phone">Số điện thoại</label>
+            <input
+              type="tel"
+              id="register-phone"
+              required
+              pattern="[0-9]{10,11}"
+              placeholder="0901234567"
+            />
+          </div>
+          <div class="form-group">
+            <label for="register-password">Mật khẩu</label>
+            <input
+              type="password"
+              id="register-password"
+              required
+              minlength="6"
+              placeholder="Tối thiểu 6 ký tự"
+            />
+          </div>
+          <div class="form-group">
+            <label for="register-confirm">Xác nhận mật khẩu</label>
+            <input
+              type="password"
+              id="register-confirm"
+              required
+              placeholder="Nhập lại mật khẩu"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Đăng ký
+          </button>
+        </form>
+
+        <div class="divider">hoặc</div>
+
+        <div class="social-login">
+          <button class="social-btn" onclick="loginWithGoogle()">
+            <span style="color: #db4437">G</span> Google
+          </button>
+          <button class="social-btn" onclick="loginWithFacebook()">
+            <span style="color: #1877f2">f</span> Facebook
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Món ăn đơn giản, hương vị đích thực</h1>
+          <p>
+            Giao cơm tận nơi với nguyên liệu tươi, đa dạng món ăn, giá hợp lý.
+            Chỉ vài cú click — cơm nóng tới tay.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="scrollToSection('menu')">
+              Xem Menu
+            </button>
+            <button
+              class="btn btn-secondary"
+              onclick="scrollToSection('contact')"
+            >
+              Đặt hàng ngay
+            </button>
+          </div>
+          <div class="promo-banner">
+            🎉 Miễn phí giao đơn trên 150.000₫ — Giao nhanh trong 45 phút
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <img
+            src="https://images.unsplash.com/photo-1606756790138-261d2b21cd75?auto=format&fit=crop&w=800&q=80"
+            alt="Cơm hộp ngon"
+          />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="menu">
+        <div class="section-heading">
+          <h2>Thực đơn đa dạng</h2>
+          <p style="color: var(--muted); margin-top: 8px">
+            Hơn 30 món ăn ngon để bạn lựa chọn
+          </p>
+        </div>
+
+        <div class="category-filter">
+          <button class="category-btn active" onclick="filterCategory('all')">
+            🍽️ Tất cả
+          </button>
+          <button class="category-btn" onclick="filterCategory('com')">
+            🍚 Cơm
+          </button>
+          <button class="category-btn" onclick="filterCategory('mi')">
+            🍜 Mì
+          </button>
+          <button class="category-btn" onclick="filterCategory('drink')">
+            🥤 Nước uống
+          </button>
+        </div>
+
+        <div class="products" id="products-list">
+          <!-- CƠM - 12 món -->
+          <div
+            class="card"
+            data-category="com"
+            data-id="1"
+            data-name="Cơm gà xối mỡ"
+            data-price="65000"
+          >
+            <img
+              src="images/com/com-ga-xoi-mo.png"
+              alt="Cơm gà xối mỡ"
+              loading="lazy"
+            />
+            <h3>Cơm gà xối mỡ</h3>
+            <div class="meta">Cơm vàng óng, gà xối mỡ giòn tan thơm phức</div>
+            <div class="row">
+              <div class="price">65.000₫</div>
+              <button
+                class="btn btn-primary"
+                onclick="addToCartFromCard(this)"
+                aria-label="Thêm Cơm gà xối mỡ vào giỏ"
+              >
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="2"
+            data-name="Cơm sườn nướng"
+            data-price="70000"
+          >
+            <img
+              src="images/com/com-suon-nuong.png"
+              alt="Cơm sườn nướng"
+              loading="lazy"
+            />
+            <h3>Cơm sườn nướng</h3>
+            <div class="meta">Sườn heo ướp sốt đặc biệt, nướng thơm lừng</div>
+            <div class="row">
+              <div class="price">70.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="3"
+            data-name="Cơm chiên dương châu"
+            data-price="55000"
+          >
+            <img
+              src="images/com/com-chien-duong-chau.png"
+              alt="Cơm chiên dương châu"
+              loading="lazy"
+            />
+            <h3>Cơm chiên dương châu</h3>
+            <div class="meta">Cơm rang thập cẩm với tôm, trứng, xúc xích</div>
+            <div class="row">
+              <div class="price">55.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="4"
+            data-name="Cơm cà ri gà"
+            data-price="68000"
+          >
+            <img
+              src="images/com/com-ca-ri-ga.png"
+              alt="Cơm cà ri gà"
+              loading="lazy"
+            />
+            <h3>Cơm cà ri gà</h3>
+            <div class="meta">Cà ri gà béo ngậy kèm cơm trắng nóng hổi</div>
+            <div class="row">
+              <div class="price">68.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="5"
+            data-name="Cơm chay thập cẩm"
+            data-price="52000"
+          >
+            <img
+              src="images/com/com-chay-thap-cam.png"
+              alt="Cơm chay thập cẩm"
+              loading="lazy"
+            />
+            <h3>Cơm chay thập cẩm</h3>
+            <div class="meta">Đầy đủ dưỡng chất, phù hợp người ăn chay</div>
+            <div class="row">
+              <div class="price">52.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="6"
+            data-name="Cơm bò lúc lắc"
+            data-price="75000"
+          >
+            <img
+              src="images/com/com-bo-luc-lac.png"
+              alt="Cơm bò lúc lắc"
+              loading="lazy"
+            />
+            <h3>Cơm bò lúc lắc</h3>
+            <div class="meta">Thịt bò Úc mềm mại, sốt tiêu đen đậm đà</div>
+            <div class="row">
+              <div class="price">75.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="7"
+            data-name="Cơm gà teriyaki"
+            data-price="72000"
+          >
+            <img
+              src="images/com/com-ga-teriyaki.png"
+              alt="Cơm gà teriyaki"
+              loading="lazy"
+            />
+            <h3>Cơm gà teriyaki</h3>
+            <div class="meta">Gà teriyaki kiểu Nhật, sốt ngọt đậm đà</div>
+            <div class="row">
+              <div class="price">72.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="8"
+            data-name="Cơm tấm sườn bì chả"
+            data-price="68000"
+          >
+            <img
+              src="images/com/com-tam-suon-bi-cha.png"
+              alt="Cơm tấm sườn bì chả"
+              loading="lazy"
+            />
+            <h3>Cơm tấm sườn bì chả</h3>
+            <div class="meta">Món ăn Sài Gòn đặc trưng, đầy đủ topping</div>
+            <div class="row">
+              <div class="price">68.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="9"
+            data-name="Cơm gà rán"
+            data-price="65000"
+          >
+            <img
+              src="images/com/com-ga-ran.png"
+              alt="Cơm gà rán"
+              loading="lazy"
+            />
+            <h3>Cơm gà rán</h3>
+            <div class="meta">Gà rán giòn rụm, kèm rau củ và nước sốt</div>
+            <div class="row">
+              <div class="price">65.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="10"
+            data-name="Cơm cá kho tộ"
+            data-price="62000"
+          >
+            <img
+              src="images/com/com-ca-kho-to.png"
+              alt="Cơm cá kho tộ"
+              loading="lazy"
+            />
+            <h3>Cơm cá kho tộ</h3>
+            <div class="meta">Cá kho đậm đà, nước sốt thấm vị cơm</div>
+            <div class="row">
+              <div class="price">62.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="11"
+            data-name="Cơm thịt kho tàu"
+            data-price="58000"
+          >
+            <img
+              src="images/com/com-thit-kho-tau.png"
+              alt="Cơm thịt kho tàu"
+              loading="lazy"
+            />
+            <h3>Cơm thịt kho tàu</h3>
+            <div class="meta">Thịt kho trứng kiểu Nam Bộ, béo ngậy</div>
+            <div class="row">
+              <div class="price">58.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="com"
+            data-id="12"
+            data-name="Cơm gà nướng mật ong"
+            data-price="70000"
+          >
+            <img
+              src="images/com/com-ga-nuong-mat-ong.png"
+              alt="Cơm gà nướng mật ong"
+              loading="lazy"
+            />
+            <h3>Cơm gà nướng mật ong</h3>
+            <div class="meta">Gà nướng mật ong thơm ngọt, da giòn</div>
+            <div class="row">
+              <div class="price">70.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <!-- MÌ - 12 món -->
+          <div
+            class="card"
+            data-category="mi"
+            data-id="13"
+            data-name="Mì xào hải sản"
+            data-price="68000"
+          >
+            <img
+              src="images/mi/mi-xao-hai-san.png"
+              alt="Mì xào hải sản"
+              loading="lazy"
+            />
+            <h3>Mì xào hải sản</h3>
+            <div class="meta">Mì xào giòn với tôm, mực, nghêu tươi</div>
+            <div class="row">
+              <div class="price">68.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="14"
+            data-name="Mì Ý sốt bò bằm"
+            data-price="72000"
+          >
+            <img
+              src="images/mi/mi-y-sot-bo-bam.png"
+              alt="Mì Ý sốt bò bằm"
+              loading="lazy"
+            />
+            <h3>Mì Ý sốt bò bằm</h3>
+            <div class="meta">Spaghetti sốt bò bằm kiểu Bolognese</div>
+            <div class="row">
+              <div class="price">72.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="15"
+            data-name="Phở bò"
+            data-price="55000"
+          >
+            <img src="images/mi/pho-bo.png" alt="Phở bò" loading="lazy" />
+            <h3>Phở bò</h3>
+            <div class="meta">Phở bò Hà Nội truyền thống, nước trong</div>
+            <div class="row">
+              <div class="price">55.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="16"
+            data-name="Bún bò Huế"
+            data-price="58000"
+          >
+            <img
+              src="images/mi/bun-bo-hue.png"
+              alt="Bún bò Huế"
+              loading="lazy"
+            />
+            <h3>Bún bò Huế</h3>
+            <div class="meta">Bún bò cay nồng đậm đà hương vị Huế</div>
+            <div class="row">
+              <div class="price">58.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="17"
+            data-name="Mì Quảng"
+            data-price="60000"
+          >
+            <img src="images/mi/mi-quang.png" alt="Mì Quảng" loading="lazy" />
+            <h3>Mì Quảng</h3>
+            <div class="meta">Mì Quảng với tôm, thịt, rau thơm</div>
+            <div class="row">
+              <div class="price">60.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="18"
+            data-name="Hủ tiếu Nam Vang"
+            data-price="52000"
+          >
+            <img
+              src="images/mi/hu-tieu-nam-vang.png"
+              alt="Hủ tiếu Nam Vang"
+              loading="lazy"
+            />
+            <h3>Hủ tiếu Nam Vang</h3>
+            <div class="meta">Hủ tiếu nước trong, tôm tươi thịt băm</div>
+            <div class="row">
+              <div class="price">52.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="19"
+            data-name="Mì xào bò"
+            data-price="62000"
+          >
+            <img src="images/mi/mi-xao-bo.png" alt="Mì xào bò" loading="lazy" />
+            <h3>Mì xào bò</h3>
+            <div class="meta">Mì xào mềm với thịt bò và rau củ</div>
+            <div class="row">
+              <div class="price">62.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="20"
+            data-name="Mì Ý carbonara"
+            data-price="75000"
+          >
+            <img
+              src="images/mi/mi-y-carbonara.png"
+              alt="Mì Ý carbonara"
+              loading="lazy"
+            />
+            <h3>Mì Ý carbonara</h3>
+            <div class="meta">Pasta kem phô mai, thịt xông khói giòn</div>
+            <div class="row">
+              <div class="price">75.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="21"
+            data-name="Bún chả Hà Nội"
+            data-price="58000"
+          >
+            <img
+              src="images/mi/bun-cha.png"
+              alt="Bún chả Hà Nội"
+              loading="lazy"
+            />
+            <h3>Bún chả Hà Nội</h3>
+            <div class="meta">Bún chả truyền thống với chả nướng thơm</div>
+            <div class="row">
+              <div class="price">58.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="22"
+            data-name="Mì Udon xào"
+            data-price="68000"
+          >
+            <img
+              src="images/mi/mi-udon-xao.png"
+              alt="Mì Udon xào"
+              loading="lazy"
+            />
+            <h3>Mì Udon xào</h3>
+            <div class="meta">Mì Udon xào kiểu Nhật với rau và thịt</div>
+            <div class="row">
+              <div class="price">68.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="23"
+            data-name="Phở gà"
+            data-price="52000"
+          >
+            <img src="images/mi/pho-ga.png" alt="Phở gà" loading="lazy" />
+            <h3>Phở gà</h3>
+            <div class="meta">Phở gà nước trong ngọt, thịt gà mềm</div>
+            <div class="row">
+              <div class="price">52.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="mi"
+            data-id="24"
+            data-name="Bún riêu cua"
+            data-price="55000"
+          >
+            <img
+              src="images/mi/bun-rieu-cua.png"
+              alt="Bún riêu cua"
+              loading="lazy"
+            />
+            <h3>Bún riêu cua</h3>
+            <div class="meta">Bún riêu cua đồng đậm đà chua cay</div>
+            <div class="row">
+              <div class="price">55.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <!-- NƯỚC UỐNG - 12 món -->
+          <div
+            class="card"
+            data-category="drink"
+            data-id="25"
+            data-name="Trà đào cam sả"
+            data-price="25000"
+          >
+            <img
+              src="images/nuoc/tra-dao-cam-sa.png"
+              alt="Trà đào cam sả"
+              loading="lazy"
+            />
+            <h3>Trà đào cam sả</h3>
+            <div class="meta">Trà đào cam sả mát lạnh, hương thơm tự nhiên</div>
+            <div class="row">
+              <div class="price">25.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="26"
+            data-name="Trà sữa truyền thống"
+            data-price="28000"
+          >
+            <img
+              src="images/nuoc/tra-sua-truyen-thong.png"
+              alt="Trà sữa truyền thống"
+              loading="lazy"
+            />
+            <h3>Trà sữa truyền thống</h3>
+            <div class="meta">Trà sữa Đài Loan ngọt dịu, trân châu dai</div>
+            <div class="row">
+              <div class="price">28.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="27"
+            data-name="Trà chanh"
+            data-price="20000"
+          >
+            <img
+              src="images/nuoc/tra-chanh.png"
+              alt="Trà chanh"
+              loading="lazy"
+            />
+            <h3>Trà chanh</h3>
+            <div class="meta">Trà chanh mật ong thanh mát giải nhiệt</div>
+            <div class="row">
+              <div class="price">20.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="28"
+            data-name="Sinh tố bơ"
+            data-price="30000"
+          >
+            <img
+              src="images/nuoc/sinh-to-bo.png"
+              alt="Sinh tố bơ"
+              loading="lazy"
+            />
+            <h3>Sinh tố bơ</h3>
+            <div class="meta">Sinh tố bơ sánh mịn, béo ngậy</div>
+            <div class="row">
+              <div class="price">30.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="29"
+            data-name="Cà phê sữa đá"
+            data-price="22000"
+          >
+            <img
+              src="images/nuoc/ca-phe-sua-da.png"
+              alt="Cà phê sữa đá"
+              loading="lazy"
+            />
+            <h3>Cà phê sữa đá</h3>
+            <div class="meta">Cà phê phin truyền thống Việt Nam</div>
+            <div class="row">
+              <div class="price">22.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="30"
+            data-name="Trà vải"
+            data-price="25000"
+          >
+            <img src="images/nuoc/tra-vai.png" alt="Trà vải" loading="lazy" />
+            <h3>Trà vải</h3>
+            <div class="meta">Trà vải thanh mát, vị ngọt tự nhiên</div>
+            <div class="row">
+              <div class="price">25.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="31"
+            data-name="Nước ép dưa hấu"
+            data-price="22000"
+          >
+            <img
+              src="images/nuoc/nuoc-ep-dua-hau.png"
+              alt="Nước ép dưa hấu"
+              loading="lazy"
+            />
+            <h3>Nước ép dưa hấu</h3>
+            <div class="meta">Nước ép dưa hấu tươi mát lạnh</div>
+            <div class="row">
+              <div class="price">22.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="32"
+            data-name="Trà sữa matcha"
+            data-price="32000"
+          >
+            <img
+              src="images/nuoc/tra-sua-matcha.png"
+              alt="Trà sữa matcha"
+              loading="lazy"
+            />
+            <h3>Trà sữa matcha</h3>
+            <div class="meta">Trà sữa matcha Nhật Bản thơm béo</div>
+            <div class="row">
+              <div class="price">32.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="33"
+            data-name="Nước ép cam"
+            data-price="25000"
+          >
+            <img
+              src="images/nuoc/nuoc-ep-cam.png"
+              alt="Nước ép cam"
+              loading="lazy"
+            />
+            <h3>Nước ép cam</h3>
+            <div class="meta">Nước ép cam tươi 100% không đường</div>
+            <div class="row">
+              <div class="price">25.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="34"
+            data-name="Trà ô long"
+            data-price="20000"
+          >
+            <img
+              src="images/nuoc/nuoc-ep-cam.png"
+              alt="Trà ô long"
+              loading="lazy"
+            />
+            <h3>Trà ô long</h3>
+            <div class="meta">Trà ô long thơm nhẹ, thanh tao</div>
+            <div class="row">
+              <div class="price">20.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="35"
+            data-name="Sinh tố dâu"
+            data-price="28000"
+          >
+            <img
+              src="images/nuoc/sinh-to-dau.png"
+              alt="Sinh tố dâu"
+              loading="lazy"
+            />
+            <h3>Sinh tố dâu</h3>
+            <div class="meta">Sinh tố dâu tây tươi chua ngọt</div>
+            <div class="row">
+              <div class="price">28.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-category="drink"
+            data-id="36"
+            data-name="Trà sen vàng"
+            data-price="23000"
+          >
+            <img
+              src="images/nuoc/tra-sen-vang.png"
+              alt="Trà sen vàng"
+              loading="lazy"
+            />
+            <h3>Trà sen vàng</h3>
+            <div class="meta">Trà sen vàng thanh nhã, hương thơm dịu</div>
+            <div class="row">
+              <div class="price">23.000₫</div>
+              <button class="btn btn-primary" onclick="addToCartFromCard(this)">
+                Thêm
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feedback Section -->
+      <section id="feedback">
+        <div class="section-heading">
+          <h2>⭐ Khách hàng nói gì về chúng tôi</h2>
+          <p style="color: var(--muted); margin-top: 8px">
+            Hơn 1,000+ đánh giá tích cực
+          </p>
+        </div>
+
+        <div class="feedback-grid">
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=1"
+                alt="Nguyễn Văn A"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Nguyễn Văn A</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Cơm ngon, giao hàng nhanh! Đặt lúc 11h là 11h30 đã có cơm ăn. Giá
+              cả hợp lý, món nào cũng ngon. Sẽ ủng hộ dài dài!"
+            </p>
+            <div class="feedback-date">2 ngày trước</div>
+          </div>
+
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=5"
+                alt="Trần Thị B"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Trần Thị B</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Mì xào hải sản rất tươi, lượng nhiều ăn no căng. Bún bò Huế cay
+              đúng vị miền Trung. Shipper thân thiện, đóng gói cẩn thận."
+            </p>
+            <div class="feedback-date">5 ngày trước</div>
+          </div>
+
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=8"
+                alt="Lê Minh C"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Lê Minh C</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Đặt cơm cho team văn phòng 10 suất, đúng giờ, đầy đủ. Giá ổn cho
+              chất lượng như vậy. Trà đào cam sả ngon quá đi!"
+            </p>
+            <div class="feedback-date">1 tuần trước</div>
+          </div>
+
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=9"
+                alt="Phạm Thu D"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Phạm Thu D</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Cơm gà teriyaki ngon không tưởng! Vị ngọt đậm đà, gà mềm. App đặt
+              hàng dễ dùng, thanh toán nhanh. Recommend 100%!"
+            </p>
+            <div class="feedback-date">1 tuần trước</div>
+          </div>
+
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=12"
+                alt="Hoàng Anh E"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Hoàng Anh E</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Lần đầu đặt thử cơm chay mà ngon bất ngờ! Đầy đủ protein từ đậu
+              phụ, nấm. Sẽ order thường xuyên cho ngày chay."
+            </p>
+            <div class="feedback-date">2 tuần trước</div>
+          </div>
+
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <img
+                src="https://i.pravatar.cc/150?img=14"
+                alt="Đỗ Văn F"
+                class="feedback-avatar"
+              />
+              <div>
+                <div class="feedback-name">Đỗ Văn F</div>
+                <div class="feedback-stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+            <p class="feedback-text">
+              "Phở bò tái nước trong ngọt tự nhiên, thịt mềm. Trà sữa trân châu
+              dai ngon. Giao đúng hẹn, không bao giờ delay!"
+            </p>
+            <div class="feedback-date">3 tuần trước</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 32px">
+          <div
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 12px;
+              background: #fff8f2;
+              padding: 16px 24px;
+              border-radius: 12px;
+            "
+          >
+            <div
+              style="font-size: 48px; font-weight: 700; color: var(--accent)"
+            >
+              4.9
+            </div>
+            <div style="text-align: left">
+              <div class="feedback-stars" style="font-size: 20px">
+                ⭐⭐⭐⭐⭐
+              </div>
+              <div style="color: var(--muted); font-size: 14px">
+                Dựa trên 1,247 đánh giá
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how">
+        <h2 style="text-align: center; font-size: 32px">Cách đặt đơn</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Chọn món</h3>
+            <p class="meta">Thêm vào giỏ hàng các món bạn muốn.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Xác nhận & Thanh toán</h3>
+            <p class="meta">Điền địa chỉ, chọn phương thức rồi đặt.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Nhận cơm</h3>
+            <p class="meta">Shipper giao tới — thưởng thức thôi!</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2 style="text-align: center; font-size: 32px">Liên hệ / Đặt hàng</h2>
+
+        <!-- Order Summary Section -->
+        <div
+          id="order-summary-section"
+          class="form-wrapper"
+          style="display: none; margin-bottom: 24px"
+        >
+          <h3 style="margin: 0 0 16px; color: var(--accent)">
+            📦 Đơn hàng của bạn
+          </h3>
+          <div id="order-summary-items" style="margin-bottom: 16px"></div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              padding-top: 16px;
+              border-top: 2px solid #f0f0f0;
+              font-size: 18px;
+              font-weight: 700;
+            "
+          >
+            <span>Tổng cộng:</span>
+            <span style="color: var(--accent)" id="order-summary-total"
+              >0₫</span
+            >
+          </div>
+        </div>
+
+        <form id="order-form" class="form-wrapper">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Họ tên *</label>
+              <input
+                type="text"
+                id="name"
+                required
+                placeholder="Nguyễn Văn A"
+              />
+            </div>
+            <div class="form-group">
+              <label for="phone">Số điện thoại *</label>
+              <input
+                type="tel"
+                id="phone"
+                required
+                pattern="[0-9]{10,11}"
+                placeholder="0901234567"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="address">Địa chỉ giao hàng *</label>
+            <input
+              type="text"
+              id="address"
+              required
+              placeholder="123 Đường ABC, Quận XYZ, Hà Nội"
+            />
+          </div>
+          <div class="form-group">
+            <label for="note">Ghi chú</label>
+            <textarea
+              id="note"
+              placeholder="Ví dụ: ít dầu, không hành, giao trước 12h..."
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="clearCart()"
+            >
+              Xóa giỏ
+            </button>
+            <button type="submit" class="btn btn-primary">Gửi đơn hàng</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div class="cart hidden" id="cart">
+      <h4>Giỏ hàng của bạn</h4>
+      <div id="cart-items"></div>
+      <div class="total">
+        <div>Tổng cộng</div>
+        <div id="cart-total">0₫</div>
+      </div>
+      <div class="cart-actions">
+        <button class="btn btn-secondary" onclick="closeCart()">Đóng</button>
+        <button class="btn btn-primary" onclick="scrollToSection('contact')">
+          Đặt hàng
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <div style="max-width: 1100px; margin: 0 auto; padding: 0 20px">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <div class="brand" style="margin-bottom: 16px">
+              <div class="logo">🍚</div>
+              <div>
+                <div style="font-weight: 700; font-size: 18px; color: #fff">
+                  Cơm Ngon
+                </div>
+                <div style="font-size: 13px; color: rgba(255, 255, 255, 0.8)">
+                  Giao nhanh - Ngon miệng
+                </div>
+              </div>
+            </div>
+            <p
+              style="
+                color: rgba(255, 255, 255, 0.9);
+                line-height: 1.6;
+                margin: 0 0 16px;
+              "
+            >
+              Dịch vụ giao cơm hàng đầu tại Hà Nội với hơn 36 món ăn đa dạng,
+              giao hàng nhanh chóng trong 45 phút.
+            </p>
+            <div class="social-icons">
+              <a href="#" class="social-icon" aria-label="Facebook">📘</a>
+              <a href="#" class="social-icon" aria-label="Instagram">📷</a>
+              <a href="#" class="social-icon" aria-label="Zalo">💬</a>
+              <a href="#" class="social-icon" aria-label="TikTok">🎵</a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-title">Thực đơn</h4>
+            <ul class="footer-links">
+              <li><a href="#menu">Cơm hộp</a></li>
+              <li><a href="#menu">Mì & Phở</a></li>
+              <li><a href="#menu">Nước uống & Trà</a></li>
+              <li><a href="#menu">Combo tiết kiệm</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-title">Về chúng tôi</h4>
+            <ul class="footer-links">
+              <li><a href="#feedback">Đánh giá khách hàng</a></li>
+              <li><a href="#how">Cách đặt hàng</a></li>
+              <li><a href="#contact">Liên hệ</a></li>
+              <li><a href="#">Chính sách giao hàng</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-title">Liên hệ</h4>
+            <ul class="footer-links" style="gap: 12px">
+              <li style="display: flex; align-items: start; gap: 8px">
+                <span>📍</span>
+                <span>123 Đường Láng, Đống Đa, Hà Nội</span>
+              </li>
+              <li style="display: flex; align-items: center; gap: 8px">
+                <span>📞</span>
+                <a href="tel:0901234567"><strong>090-123-4567</strong></a>
+              </li>
+              <li style="display: flex; align-items: center; gap: 8px">
+                <span>✉️</span>
+                <a href="mailto:info@comngon.vn">info@comngon.vn</a>
+              </li>
+              <li style="display: flex; align-items: center; gap: 8px">
+                <span>⏰</span>
+                <span>7:00 - 22:00 hàng ngày</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>© 2025 Cơm Ngon. Tất cả quyền được bảo lưu.</div>
+          <div class="footer-bottom-links">
+            <a href="#">Điều khoản dịch vụ</a>
+            <span>•</span>
+            <a href="#">Chính sách bảo mật</a>
+            <span>•</span>
+            <a href="#">Hướng dẫn thanh toán</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
